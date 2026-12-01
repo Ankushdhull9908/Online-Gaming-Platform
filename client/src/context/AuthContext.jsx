@@ -17,7 +17,7 @@ export function AuthProvider({ children }) {
   const [loginLoading,setLoginLoading]=  useState(false)
   const [shownavbar,setShowNavBar] = useState(true)
   const nav = useNavigate()
-  console.log('user data',user)
+  
 
   // CHECK WHETHER USER IS ALREADY LOGGED IN
 
@@ -34,7 +34,7 @@ export function AuthProvider({ children }) {
       const data = await response.json()
 
       if (response.ok) {
-        console.log('data',data)
+        
         localStorage.setItem('player',JSON.stringify(data.playerData))
         setUser(data.playerData)
       } else {
@@ -77,8 +77,7 @@ export function AuthProvider({ children }) {
       }
       setLoginLoading(false)
 
-      console.log('data',data)
-
+      
       setUser(data.user)
 
       return data
@@ -113,7 +112,7 @@ export function AuthProvider({ children }) {
         throw new Error(data.message || 'Login failed')
       }
       setLoginLoading(false)
-      console.log('login data',data)
+      
 
       setUser(data.playerData)
       nav('/')

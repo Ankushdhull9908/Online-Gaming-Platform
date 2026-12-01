@@ -14,7 +14,7 @@
        },
        player1unlock:false,
        player2unlock:false,
-       buttondisabled:false
+       diceEnable:false
   }
 
   }

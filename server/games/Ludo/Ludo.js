@@ -4,8 +4,9 @@ import { MakeRoom } from "./RoomMaking.js"
 import { CheckUserExist } from "./Helper.js"
 import { games } from "./GameState.js"
 import {changeTurn} from './ChangeTurn.js'
+import { SaveLudoDB } from "./SavegameStatsInDatabase.js"
 const waitingPlayers = []
-    
+const ActivePlayers = []   
 
 console.log(waitingPlayers)
 
@@ -18,6 +19,7 @@ export default function Ludo(io, socket, data) {
       id:socket.id,
       playerprofile:data.playerprofile
     }
+    ActivePlayers.push(user)
 
     const UserExist = CheckUserExist(user,waitingPlayers)
     if(UserExist===false) waitingPlayers.push(user)
@@ -30,12 +32,17 @@ export default function Ludo(io, socket, data) {
     }
   })
 
-  
-  console.log("Ludo session start:", socket.id, data);
+  SaveLudoDB()
 
+  
+  
+  console.log('active players',ActivePlayers)
   socket.on('join-room',(data)=>{
     
-
+    const UpdateUserSocketid = ActivePlayers.find((i)=>i.name===data.name.username)
+    UpdateUserSocketid.id = socket.id
+    UpdateUserSocketid.roomid = data.roomid
+    
     socket.join(data.roomid)
 
     socket.emit(
@@ -46,16 +53,17 @@ export default function Ludo(io, socket, data) {
     // roll dice
 
     socket.on('rolldice',(roomid)=>{
+      console.log('roll dice socket id',socket.id)
    
     const diceval = Math.ceil(Math.random()*6)
     games[roomid].dice = diceval
 
-    games[roomid].buttondisabled = false
+    games[roomid].diceEnable = false
 
     const game = games[roomid]
     if(diceval===6)
     {
-      games[roomid].buttondisabled = true
+      games[roomid].diceEnable = true
     }
     
  
@@ -76,7 +84,7 @@ export default function Ludo(io, socket, data) {
 })
 
     socket.on('moveplayertoken',(data)=>{
-      console.log('move token data',data)
+      
       MoveTokenLogic(data)
       changeTurn(data.roomid)
       io.to(data.roomid).emit('playermovedData',games[data.roomid])
@@ -86,6 +94,11 @@ export default function Ludo(io, socket, data) {
 
 
   socket.on("disconnect", () => {
-   
+    const playerLeaved = ActivePlayers.find((i)=> i.id===socket.id)
+    
+    io.to(playerLeaved.roomid).emit('playerleaved',playerLeaved)
+      
+    console.log('socket disconnected',socket.id)
+      
   });
 }

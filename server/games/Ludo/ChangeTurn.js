@@ -1,9 +1,9 @@
 import { games } from "./GameState.js"
 export function changeTurn(roomid)
     {
-      console.log('change turn called',games[roomid])
+     
         if(games[roomid].dice===6){
-          games[roomid].buttondisabled=true
+          games[roomid].diceEnable=true
           return
         }
 
