@@ -2,9 +2,7 @@ import { SOCKET_URL } from '/API.js';
 
 
 const socket = io(SOCKET_URL)
-
 const params = new URLSearchParams(window.location.search)
-
 const roomid = params.get('roomid')
 const username = JSON.parse(localStorage.getItem('player'))
 const myturn = localStorage.getItem('turn')
@@ -17,6 +15,7 @@ var turnTime = 15
 var YouCanMoveToken = false
 var playermoved = false
 let winner = null
+var gamephase = null
 LoadLudoBoard()
 console.log(myturn)
 if(username)
@@ -33,6 +32,8 @@ socket.on('initial-game-data',(data)=>{
 
     if(data)
     {
+        gamephase = data.phase
+        console.log('game phase',gamephase)
         SpawnPlayersTokenOnBoard(data)
         const myPlayer = data.players[Number(myturn) - 1]
         const opponent = data.players[2 - Number(myturn)]
@@ -40,8 +41,7 @@ socket.on('initial-game-data',(data)=>{
 
         if(myPlayer)
         {
-            document.getElementById('myName').innerHTML =
-                myPlayer.name
+            document.getElementById('myName').innerHTML =myPlayer.name
 
             if(myPlayer.playerprofile)
             {
@@ -52,27 +52,23 @@ socket.on('initial-game-data',(data)=>{
 
         if(opponent)
         {
-            document.getElementById('opponentName').innerHTML =
-                opponent.name
+            document.getElementById('opponentName').innerHTML =opponent.name
 
             if(opponent.playerprofile)
             {
-                document.getElementById('opponentProfile').src =
-                    opponent.playerprofile
+                document.getElementById('opponentProfile').src = opponent.playerprofile
             }
         }
 
-        if(data.turn == myturn)
+        if(data.turn == myturn && gamephase=="ROLL_DICE")
         {
             document.getElementById('diceroll').disabled = false
-            document.getElementById('playerturnText').innerHTML =
-                'Your Turn'
+            document.getElementById('playerturnText').innerHTML ='Your Turn'
         }
         else
         {
             document.getElementById('diceroll').disabled = true
-            document.getElementById('playerturnText').innerHTML =
-                "Opponent's Turn"
+            document.getElementById('playerturnText').innerHTML ="Opponent's Turn"
         }
         UpdateTurnUI(data.turn)
     }
@@ -88,7 +84,6 @@ function LoadLudoBoard()
         cell.classList.add('cell')
         //cell.innerText =i
         ludoBoard.append(cell)
-
      }
 
 }
@@ -113,16 +108,16 @@ function SpawnPlayersTokenOnBoard(data)
         cells[position].append(token)
 
         token.addEventListener('click',(i)=>{
-              if(YouCanMoveToken==true && i.target.dataset.turn===myturn)
+              if(gamephase==="ROLL_DICE")
+              {
+                alert('clicked twice')
+                return
+              }
+              if(gamephase==="MOVE_TOKEN" && i.target.dataset.turn===myturn)
                {
-                //alert('player1 condition is true and current turn',myturn)
+                
                 socket.emit('moveplayertoken',{roomid:roomid,token:i.target.dataset.token})
-                YouCanMoveToken = false
-                playermoved = true
-               }else{
-               // alert('you cant move')
-               }
-              
+               }    
         })
         
     }
@@ -136,22 +131,23 @@ function SpawnPlayersTokenOnBoard(data)
         cells[position].append(token)
  
         token.addEventListener('click',(i)=>{
-               if(YouCanMoveToken==true && i.target.dataset.turn===myturn)
+             if(gamephase==="ROLL_DICE")
+              {
+                alert('clicked twice')
+                return
+              }
+               if(gamephase=="MOVE_TOKEN" && i.target.dataset.turn===myturn)
                {
-                    //alert('player2 condition is true and current turn',myturn)
+                   
                     socket.emit('moveplayertoken',{roomid:roomid,token:i.target.dataset.token})
-                    YouCanMoveToken = false
-                    playermoved = true
-               }else{
-               // alert('you cant move')
-               }
-              
+               }   
         })
     }
 }
 
 socket.on('dicerolldata',(dicedata)=>{
     console.log('dice roll data',dicedata)
+    gamephase = dicedata.phase
 
 
 diceElement.classList.remove('rolling')
@@ -187,16 +183,16 @@ const diceAnimation = setInterval(()=>{
     console.log('my turn',myturn)
 
     document.getElementById('diceval').innerHTML = `dice val ${dicedata.dice}`
-            if(dicedata.diceEnable===true && dicedata.turn==myturn)
+            if(dicedata.phase==="MOVE_TOKEN")
             {
-                YouCanMoveToken = true
+                
             document.getElementById('diceroll').disabled = true
             return
             }
     
-            if(dicedata.turn==myturn)
+            if(dicedata.phase==="ROLL_DICE" &&dicedata.turn==myturn)
         {
-            YouCanMoveToken = true
+           
             document.getElementById('diceroll').disabled = false
             document.getElementById('playerturnText').innerHTML = 'Your turn'
         }else{
@@ -245,10 +241,12 @@ function UpdateTokenPosition(data)
 
 socket.on('playermovedData',(data)=>{
     console.log('player move data',data)
+    gamephase = data.phase
+
     UpdateTokenPosition(data)
-    if(data.turn==myturn)
+    if(data.turn==myturn && data.phase==="ROLL_DICE")
         {
-            YouCanMoveToken = true
+            
             document.getElementById('diceroll').disabled = false
             document.getElementById('playerturnText').innerHTML = 'Your turn'
         }else{
@@ -354,8 +352,60 @@ function StartTurnTimer(turn)
 
     },1000)
 }
+function ShowVictoryAnimation()
+{
+    const overlay = document.getElementById('victoryOverlay')
+    const confettiContainer = document.getElementById('victoryConfetti')
+
+    overlay.classList.add('show')
+
+    confettiContainer.innerHTML = ''
+
+    const colors = [
+        '#ffd700',
+        '#ff4757',
+        '#2ecc71',
+        '#3498db',
+        '#ffffff',
+        '#ff8c00'
+    ]
+
+    for(let i = 0; i < 100; i++)
+    {
+        const confetti = document.createElement('div')
+
+        confetti.classList.add('confetti-piece')
+
+        confetti.style.left = Math.random() * 100 + '%'
+
+        confetti.style.background =
+            colors[Math.floor(Math.random() * colors.length)]
+
+        confetti.style.animationDuration =
+            (2 + Math.random() * 3) + 's'
+
+        confetti.style.animationDelay =
+            Math.random() * 2 + 's'
+
+        confettiContainer.append(confetti)
+    }
+}
+
+
+// Continue button
+
+document.getElementById('victoryCloseBtn').addEventListener('click', () => {
+
+    window.location.href =
+        '/client/public/games/LudoGame/LudoModeSelection/LudoModeSelection.html'
+
+})
 
 socket.on('playerleaved',(data)=>{
-   // alert('congrats you won 1000 coin')
+     document.getElementById('playerturnText').innerHTML =
+        'YOU WON! 🏆'
+
+    // Show victory animation
+    ShowVictoryAnimation()
    
 })

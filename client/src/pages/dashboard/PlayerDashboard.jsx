@@ -394,7 +394,7 @@ export default function PlayerDashboard() {
             <div className="h-2 overflow-hidden rounded-full border border-white/5 bg-white/[0.06] p-[1px]">
               <div
                 className="h-full rounded-full bg-gradient-to-r from-[#00e5ff] via-[#38bdf8] to-[#06d6a0] shadow-[0_0_12px_rgba(0,229,255,0.45)] transition-[width] duration-[800ms] ease-out"
-                style={{ width: `${0}%` }}
+                style={{ width: `${50}%` }}
               />
             </div>
           </div>

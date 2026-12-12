@@ -17,6 +17,7 @@ export function MakeRoom(io,player1,player2)
 
   if(!player1socket || !player2socket)
   {
+    console.log('error in player socket')
      return
   }
 

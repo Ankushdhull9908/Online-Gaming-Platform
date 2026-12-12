@@ -8,7 +8,7 @@ import { SaveLudoDB } from "./SavegameStatsInDatabase.js"
 const waitingPlayers = []
 const ActivePlayers = []   
 
-console.log(waitingPlayers)
+
 
 
 export default function Ludo(io, socket, data) {
@@ -23,6 +23,7 @@ export default function Ludo(io, socket, data) {
 
     const UserExist = CheckUserExist(user,waitingPlayers)
     if(UserExist===false) waitingPlayers.push(user)
+      console.log('waiting players',waitingPlayers)
 
     if(waitingPlayers.length>=2)
     {
@@ -54,17 +55,21 @@ export default function Ludo(io, socket, data) {
 
     socket.on('rolldice',(roomid)=>{
       console.log('roll dice socket id',socket.id)
-   
+   //old gamestate -- turn 1 --- dice -6 gamephase - rolldice
     const diceval = Math.ceil(Math.random()*6)
     games[roomid].dice = diceval
 
-    games[roomid].diceEnable = false
+    // turn 1 --- dice -- 3
+ 
 
     const game = games[roomid]
     if(diceval===6)
     {
-      games[roomid].diceEnable = true
+      games[roomid].phase = "MOVE_TOKEN"
     }
+    // now dice value 3 turn--- 1
+    
+
     
  
     if(diceval !== 6)
@@ -77,6 +82,12 @@ export default function Ludo(io, socket, data) {
         else if(game.turn === 2 && game.player2unlock === false)
         {
             changeTurn(roomid)
+        }else if(game.turn===1 && game.player1unlock===true)
+        {
+          game.phase = "MOVE_TOKEN"
+          // game state --> turn -1 dice -3 phase - movetoken
+        }else if(game.turn===2 && game.player1unlock===true){
+           game.phase = "MOVE_TOKEN"
         }
     }
 
@@ -84,7 +95,7 @@ export default function Ludo(io, socket, data) {
 })
 
     socket.on('moveplayertoken',(data)=>{
-      
+      // player moved there token
       MoveTokenLogic(data)
       changeTurn(data.roomid)
       io.to(data.roomid).emit('playermovedData',games[data.roomid])
@@ -95,9 +106,16 @@ export default function Ludo(io, socket, data) {
 
   socket.on("disconnect", () => {
     const playerLeaved = ActivePlayers.find((i)=> i.id===socket.id)
+    const index = waitingPlayers.find((i)=>i.id===socket.id)
+
+    if(index!=-1)
+    {
+      waitingPlayers.splice(index,1)
+    }
+
     
     io.to(playerLeaved.roomid).emit('playerleaved',playerLeaved)
-      
+     console.log('waiting players',waitingPlayers) 
     console.log('socket disconnected',socket.id)
       
   });

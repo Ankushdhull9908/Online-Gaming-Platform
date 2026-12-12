@@ -14,7 +14,7 @@
        },
        player1unlock:false,
        player2unlock:false,
-       diceEnable:false
+       phase:"ROLL_DICE"
   }
 
   }
