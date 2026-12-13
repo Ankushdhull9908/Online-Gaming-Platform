@@ -8,6 +8,35 @@ const socket = io(SOCKET_URL, {
     reconnectionDelayMax: 5000,
     withCredentials: true
 });
+
+socket.on("connect", () => {
+    console.log("CONNECTED:", socket.id);
+
+    console.log(
+        "TRANSPORT:",
+        socket.io.engine.transport.name
+    );
+});
+
+socket.on("connect_error", (error) => {
+    console.log("CONNECTION ERROR:", error.message);
+});
+
+socket.on("disconnect", (reason) => {
+    console.log("DISCONNECTED:", reason);
+});
+
+socket.io.on("reconnect_attempt", (attempt) => {
+    console.log("RECONNECT ATTEMPT:", attempt);
+});
+
+socket.io.on("reconnect", (attempt) => {
+    console.log("RECONNECTED AFTER:", attempt);
+});
+
+socket.io.on("reconnect_failed", () => {
+    console.log("RECONNECTION FAILED");
+});
 const params = new URLSearchParams(window.location.search)
 const roomid = params.get('roomid')
 const username = JSON.parse(localStorage.getItem('player'))
@@ -19,8 +48,7 @@ var turnTimerInterval = null
 var currentUITurn = null
 var turnTime = 15
 var YouCanMoveToken = false
-var playermoved = false
-let winner = null
+
 var gamephase = null
 LoadLudoBoard()
 console.log(myturn)
@@ -31,16 +59,7 @@ if(username)
     if(roomid) socket.emit('join-room',{name:username,roomid:roomid})
 }
 
-socket.on("connect", () => {
 
-    console.log("Connected:", socket.id);
-
-    console.log(
-        "Transport:",
-        socket.io.engine.transport.name
-    );
-
-});
 
 
 socket.on('initial-game-data',(data)=>{
