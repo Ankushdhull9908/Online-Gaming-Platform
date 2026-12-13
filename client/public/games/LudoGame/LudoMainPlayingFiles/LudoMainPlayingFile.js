@@ -31,6 +31,17 @@ if(username)
     if(roomid) socket.emit('join-room',{name:username,roomid:roomid})
 }
 
+socket.on("connect", () => {
+
+    console.log("Connected:", socket.id);
+
+    console.log(
+        "Transport:",
+        socket.io.engine.transport.name
+    );
+
+});
+
 
 socket.on('initial-game-data',(data)=>{
 

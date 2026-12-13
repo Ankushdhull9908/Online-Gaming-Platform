@@ -1,6 +1,28 @@
 import { SOCKET_URL } from '/API.js';
 
-const socket = io(SOCKET_URL);
+const socket = io(SOCKET_URL, {
+    transports: ["websocket"],
+    reconnection: true,
+    reconnectionAttempts: 10,
+    reconnectionDelay: 1000,
+    reconnectionDelayMax: 5000,
+    withCredentials: true
+});
+
+socket.on("connect", () => {
+
+    console.log("Connected:", socket.id);
+
+    console.log(
+        "Transport:",
+        socket.io.engine.transport.name
+    );
+
+});
+
+socket.on("connect_error", (error) => {
+    console.log("Connection error:", error.message);
+});
 
 const username = JSON.parse(localStorage.getItem('player'))
 

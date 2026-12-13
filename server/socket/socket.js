@@ -26,6 +26,7 @@ export function initSocket(server) {
 
   io.on("connection", (socket) => {
     console.log("Connected:", socket.id);
+    console.log("Socket connected:", socket.id);
 
     socket.on("join-games-server", (data = {}) => {
       console.log('data')
