@@ -11,14 +11,18 @@ import SnakeAndLadder from "../games/SnakeAndLadder.js";
 export function initSocket(server) {
   const io = new Server(server, {
     cors: {
-      origin: [
-        "http://localhost:5173",
-        "https://client-ten-gray-68.vercel.app"
-      ],
-      methods: ["GET", "POST"],
-      credentials: true
-    }
-  });
+        origin: [
+            "http://localhost:5173",
+            "https://client-ten-gray-68.vercel.app"
+        ],
+        methods: ["GET", "POST"],
+        credentials: true
+    },
+
+    transports: ["websocket"],
+    pingInterval: 25000,
+    pingTimeout: 20000
+});
 
   io.on("connection", (socket) => {
     console.log("Connected:", socket.id);

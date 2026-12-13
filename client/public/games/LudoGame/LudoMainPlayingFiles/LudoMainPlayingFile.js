@@ -1,7 +1,13 @@
 import { SOCKET_URL } from '/API.js';
 
-
-const socket = io(SOCKET_URL)
+const socket = io(SOCKET_URL, {
+    transports: ["websocket"],
+    reconnection: true,
+    reconnectionAttempts: 10,
+    reconnectionDelay: 1000,
+    reconnectionDelayMax: 5000,
+    withCredentials: true
+});
 const params = new URLSearchParams(window.location.search)
 const roomid = params.get('roomid')
 const username = JSON.parse(localStorage.getItem('player'))
