@@ -15,6 +15,7 @@ function checkopponentToken(player1tokenpos,playerid,roomid)
        {
         games[roomid].player2token.token[find.id].position = TokenSpawnPos.player2[find.id]
         games[roomid].player2token.token[find.id].status = 'locked'
+        games[roomid].player2token.token[find.id].movedSteps =0
         games[roomid].phase = "playerclashed"
        }
     }
@@ -26,6 +27,7 @@ function checkopponentToken(player1tokenpos,playerid,roomid)
        {
         games[roomid].player1token.token[find.id].position = TokenSpawnPos.player1[find.id]
         games[roomid].player1token.token[find.id].status = 'locked'
+        games[roomid].player1token.token[find.id].movedSteps =0
         games[roomid].phase = "playerclashed"
        }
        
