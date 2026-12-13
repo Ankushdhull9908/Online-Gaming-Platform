@@ -86,7 +86,7 @@ export default function Ludo(io, socket, data) {
         {
           game.phase = "MOVE_TOKEN"
           // game state --> turn -1 dice -3 phase - movetoken
-        }else if(game.turn===2 && game.player1unlock===true){
+        }else if(game.turn===2 && game.player2unlock===true){
            game.phase = "MOVE_TOKEN"
         }
     }

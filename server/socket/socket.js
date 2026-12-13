@@ -10,7 +10,14 @@ import SnakeAndLadder from "../games/SnakeAndLadder.js";
  */
 export function initSocket(server) {
   const io = new Server(server, {
-    cors: { origin: "*", methods: ["GET", "POST"] },
+    cors: {
+      origin: [
+        "http://localhost:5173",
+        "https://client-ten-gray-68.vercel.app"
+      ],
+      methods: ["GET", "POST"],
+      credentials: true
+    }
   });
 
   io.on("connection", (socket) => {

@@ -1,8 +1,41 @@
 import { games } from "./GameState.js"
 import { player1path } from "./PlayerPaths.js"
 import { player2path } from "./PlayerPaths.js"
+import { TokenSpawnPos } from "./GameState.js"
+
+function checkopponentToken(player1tokenpos,playerid,roomid)
+{
+    console.log(player1tokenpos,playerid)
+
+    if(playerid==="player1")
+    {
+       const find = games[roomid].player2token.token.find((i)=> i.position===player1tokenpos)
+       console.log('yes it exist 1',find)
+       if(find)
+       {
+        games[roomid].player2token.token[find.id].position = TokenSpawnPos.player2[find.id]
+        games[roomid].player2token.token[find.id].status = 'locked'
+        games[roomid].phase = "playerclashed"
+       }
+    }
+    if(playerid==="player2")
+    {
+       const find = games[roomid].player1token.token.find((i)=> i.position===player1tokenpos)
+       console.log('yes it exist 2',find)
+       if(find)
+       {
+        games[roomid].player1token.token[find.id].position = TokenSpawnPos.player1[find.id]
+        games[roomid].player1token.token[find.id].status = 'locked'
+        games[roomid].phase = "playerclashed"
+       }
+       
+    }
+
+    
+}
 export function MoveTokenLogic(data)
     {
+
       const game = games[data.roomid]
 
       if(game.turn==1)
@@ -17,6 +50,8 @@ export function MoveTokenLogic(data)
           const movedsteps = game.player1token.token[Number(data.token)].movedSteps
           game.player1token.token[Number(data.token)].position = player1path[movedsteps+game.dice]
           game.player1token.token[Number(data.token)].movedSteps = movedsteps+game.dice
+          checkopponentToken(game.player1token.token[Number(data.token)].position,'player1',data.roomid)
+
         }else{
           game.turn = 'invalidplayer1move'
         }
@@ -30,8 +65,10 @@ export function MoveTokenLogic(data)
             const movedsteps = game.player2token.token[Number(data.token)].movedSteps
             game.player2token.token[Number(data.token)].position = player2path[movedsteps+game.dice]
             game.player2token.token[Number(data.token)].movedSteps = movedsteps+game.dice
+            checkopponentToken(game.player2token.token[Number(data.token)].position,'player2',data.roomid)
         }else{
            game.turn = 'invalidplayer2move'
         }
       }
+      
     }

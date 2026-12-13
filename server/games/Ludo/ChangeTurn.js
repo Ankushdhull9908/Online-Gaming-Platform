@@ -6,6 +6,12 @@ export function changeTurn(roomid)
           games[roomid].phase = "ROLL_DICE"
           return
         }
+
+        if(games[roomid].phase==="playerclashed")
+        {
+          games[roomid].phase = "ROLL_DICE"
+          return
+        }
         if(games[roomid].turn==='invalidplayer2move')
         {
           games[roomid].turn=2
