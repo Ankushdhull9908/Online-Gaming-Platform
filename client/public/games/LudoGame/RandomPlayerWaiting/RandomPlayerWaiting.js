@@ -9,20 +9,6 @@ const socket = io(SOCKET_URL, {
     withCredentials: true
 });
 
-socket.on("connect", () => {
-
-    console.log("Connected:", socket.id);
-
-    console.log(
-        "Transport:",
-        socket.io.engine.transport.name
-    );
-
-});
-
-socket.on("connect_error", (error) => {
-    console.log("Connection error:", error.message);
-});
 
 const username = JSON.parse(localStorage.getItem('player'))
 

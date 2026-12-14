@@ -9,34 +9,6 @@ const socket = io(SOCKET_URL, {
     withCredentials: true
 });
 
-socket.on("connect", () => {
-    console.log("CONNECTED:", socket.id);
-
-    console.log(
-        "TRANSPORT:",
-        socket.io.engine.transport.name
-    );
-});
-
-socket.on("connect_error", (error) => {
-    console.log("CONNECTION ERROR:", error.message);
-});
-
-socket.on("disconnect", (reason) => {
-    console.log("DISCONNECTED:", reason);
-});
-
-socket.io.on("reconnect_attempt", (attempt) => {
-    console.log("RECONNECT ATTEMPT:", attempt);
-});
-
-socket.io.on("reconnect", (attempt) => {
-    console.log("RECONNECTED AFTER:", attempt);
-});
-
-socket.io.on("reconnect_failed", () => {
-    console.log("RECONNECTION FAILED");
-});
 const params = new URLSearchParams(window.location.search)
 const roomid = params.get('roomid')
 const username = JSON.parse(localStorage.getItem('player'))

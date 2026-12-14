@@ -2,6 +2,14 @@ import { games } from "./GameState.js"
 import { player1path } from "./PlayerPaths.js"
 import { player2path } from "./PlayerPaths.js"
 import { TokenSpawnPos } from "./GameState.js"
+import {safetoken} from './PlayerPaths.js'
+
+function checksafe(playerTokenPos)
+{
+   const isSafe = safetoken.find((i)=> i===playerTokenPos)
+   if(isSafe) return true 
+   else return false
+}
 
 function checkopponentToken(player1tokenpos,playerid,roomid)
 {
@@ -52,8 +60,9 @@ export function MoveTokenLogic(data)
           const movedsteps = game.player1token.token[Number(data.token)].movedSteps
           game.player1token.token[Number(data.token)].position = player1path[movedsteps+game.dice]
           game.player1token.token[Number(data.token)].movedSteps = movedsteps+game.dice
-          checkopponentToken(game.player1token.token[Number(data.token)].position,'player1',data.roomid)
-
+          const isSafe = checksafe(game.player1token.token[Number(data.token)].position)
+          if(isSafe===false) checkopponentToken(game.player1token.token[Number(data.token)].position,'player1',data.roomid)
+          
         }else{
           game.turn = 'invalidplayer1move'
         }
@@ -67,7 +76,8 @@ export function MoveTokenLogic(data)
             const movedsteps = game.player2token.token[Number(data.token)].movedSteps
             game.player2token.token[Number(data.token)].position = player2path[movedsteps+game.dice]
             game.player2token.token[Number(data.token)].movedSteps = movedsteps+game.dice
-            checkopponentToken(game.player2token.token[Number(data.token)].position,'player2',data.roomid)
+            const isSafe = checksafe(game.player1token.token[Number(data.token)].position)
+            if(isSafe===false) checkopponentToken(game.player2token.token[Number(data.token)].position,'player2',data.roomid)
         }else{
            game.turn = 'invalidplayer2move'
         }
